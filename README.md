@@ -23,7 +23,7 @@
 
 ## 判定
 
-在 `task/` 目录下执行（需要 Python 3 和 Playwright）：
+在 `task/` 目录下执行（需要 Python 3 和 Playwright：`pip install playwright`、`playwright install chromium`）：
 
     python 04-rubric/check.py
 

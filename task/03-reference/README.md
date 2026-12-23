@@ -29,7 +29,7 @@
 
     python 04-rubric/check.py
 
-需要 Python 3 和 Playwright（含 chromium）。脚本逐条打印 `PASS|FAIL  判据编号  判据名  实测值`，全部通过时退出码为 0。判定标准见 `04-rubric/rubric.md`。
+需要 Python 3 和 Playwright（含 Chromium）：`pip install playwright`、`playwright install chromium`；缺依赖时脚本以退出码 2 结束并打印安装命令。脚本逐条打印 `PASS|FAIL  判据编号  判据名  实测值`，全部通过时退出码为 0。判定标准见 `04-rubric/rubric.md`。
 
 ## 重新生成素材
 

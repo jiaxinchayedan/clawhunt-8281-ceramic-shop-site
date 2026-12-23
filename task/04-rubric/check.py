@@ -6,7 +6,8 @@
     python 04-rubric/check.py
     python task/04-rubric/check.py
 
-依赖：Python 3 标准库 + Playwright（已安装 chromium）。
+依赖：Python 3 标准库 + Playwright（含 Chromium）：`pip install playwright` 后执行 `playwright install chromium`。
+缺依赖时脚本以退出码 2 结束并打印安装命令（页面类判据不会在缺依赖时被跳过）。
 输出：每行 PASS|FAIL  判据编号  判据名  实测值；全部通过时退出码 0，否则 1。
 页面类判据分别用 file:// 与本地服务（127.0.0.1 的随机空闲端口）各跑一遍。
 """
@@ -1147,7 +1148,7 @@ def main() -> int:
     except ImportError:
         for line in lines:
             print(line)
-        print("未安装 Playwright，页面类判据没有执行。")
+        print("未安装 Playwright，页面类判据没有执行。安装：pip install playwright && playwright install chromium")
         return 2
 
     brief = parse_brief()
