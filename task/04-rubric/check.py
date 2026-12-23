@@ -55,7 +55,10 @@ PAGE_CHECKS = [
 
 # V3：key 是首屏关键元素；items 是页面上的重复条目，全量两两比对
 V3_CONFIG = {
-    "index.html": {"key": [".brand", ".cart-link", "main h1", "#category-filters"], "items": ".product-card"},
+    "index.html": {
+        "key": [".brand", ".cart-link", ".hero-title", ".hero-figure", "main h1", "#category-filters"],
+        "items": ".product-card",
+    },
     "product.html": {
         "key": [".brand", ".cart-link", "#product-name", ".product-media", "#glaze-options", "#add-to-cart"],
         "items": ".glaze-option",
@@ -172,7 +175,20 @@ def md_sections(text: str) -> list[tuple[str, str]]:
 def parse_brief() -> dict:
     text = read_text(BRIEF)
     tables = md_tables(text)
-    brief = {key: tables.get(key, "") for key in ("场景", "题型", "难度", "页面标题", "主色", "按钮圆角", "正文字号")}
+
+    def value(key: str) -> str:
+        # 表格里写成「墨色（标题、正文）」时，按「墨色」取
+        if key in tables:
+            return tables[key]
+        for k, v in tables.items():
+            if k.startswith(key + "（"):
+                return v
+        return ""
+
+    brief = {key: value(key) for key in (
+        "场景", "题型", "难度", "页面标题", "主色", "主色（悬停）", "禁用底色", "墨色", "淡墨",
+        "按钮圆角", "正文字号", "店名字号", "详情价格字号", "购物车合计字号", "主视觉标题字号", "主视觉副标题颜色",
+    )}
     requirements = set()
     for title, body in md_sections(text):
         if title == "需求条目":
@@ -427,35 +443,71 @@ class Mode:
     def check_v1(self, name: str) -> None:
         r = self.results["V1"]
         spec = self.brief
+        need = (
+            "主色", "主色（悬停）", "禁用底色", "墨色", "淡墨", "按钮圆角", "正文字号",
+            "店名字号", "详情价格字号", "购物车合计字号", "主视觉标题字号", "主视觉副标题颜色",
+        )
+        lack = [key for key in need if not spec.get(key)]
+        if lack:
+            r.check(name, False, "需求原文的品牌规范表缺少：" + "、".join(lack))
+            return
         css = read_text(REF / "assets/site.css")
         css_ok = all(
             token in css
             for token in (
-                f"--brand-primary: {spec['主色']}",
+                f"--accent: {spec['主色']}",
+                f"--accent-deep: {spec['主色（悬停）']}",
+                f"--disabled: {spec['禁用底色']}",
                 f"--radius-btn: {spec['按钮圆角']}",
                 f"--font-body: {spec['正文字号']}",
             )
         )
         data = self.page.evaluate("""() => {
             const shown = el => el.getClientRects().length > 0;
-            const primary = [...document.querySelectorAll('.btn-primary')].filter(shown);
+            const primary = [...document.querySelectorAll('.btn-primary')].filter(el => shown(el) && !el.disabled);
             const buttons = [...document.querySelectorAll('.btn')].filter(shown);
+            const prices = [...document.querySelectorAll('.card-price, #product-price, .glaze-price, .cart-unit, .cart-subtotal, #summary-total, .summary-items .item-price, #checkout-total, .order-items .item-price, #order-total')].filter(shown);
+            const fontOf = sel => { const el = document.querySelector(sel); return el && shown(el) ? getComputedStyle(el).fontSize : null; };
+            const colorOf = sel => { const el = document.querySelector(sel); return el && shown(el) ? getComputedStyle(el).color : null; };
             return {
                 primaryBg: primary.map(el => getComputedStyle(el).backgroundColor),
                 radius: buttons.map(el => getComputedStyle(el).borderTopLeftRadius),
-                bodyFont: getComputedStyle(document.body).fontSize
+                bodyFont: getComputedStyle(document.body).fontSize,
+                priceColors: prices.map(el => getComputedStyle(el).color),
+                brandFont: fontOf('.brand'),
+                heroFont: fontOf('.hero-title'),
+                heroSubColor: colorOf('.hero-sub'),
+                detailPriceFont: fontOf('#product-price'),
+                cartTotalFont: fontOf('#summary-total')
             };
         }""")
         want_bg = hex_to_rgb(spec["主色"])
         bg_ok = sum(1 for c in data["primaryBg"] if c == want_bg)
         radius_ok = sum(1 for x in data["radius"] if x == spec["按钮圆角"])
         font_ok = data["bodyFont"] == spec["正文字号"]
+        ink, soft = hex_to_rgb(spec["墨色"]), hex_to_rgb(spec["淡墨"])
+        n_ink = sum(1 for c in data["priceColors"] if c == ink)
+        n_soft = sum(1 for c in data["priceColors"] if c == soft)
+        n_accent = sum(1 for c in data["priceColors"] if c == want_bg)
+        price_ok = n_accent == 0 and n_ink + n_soft == len(data["priceColors"])
+        sizes = [
+            (data["brandFont"], spec["店名字号"]),
+            (data["heroFont"], spec["主视觉标题字号"]),
+            (data["detailPriceFont"], spec["详情价格字号"]),
+            (data["cartTotalFont"], spec["购物车合计字号"]),
+        ]
+        present = [(got, want) for got, want in sizes if got is not None]
+        size_ok = all(got == want for got, want in present)
+        sub_ok = data["heroSubColor"] is None or data["heroSubColor"] == hex_to_rgb(spec["主视觉副标题颜色"])
         ok = css_ok and bool(data["primaryBg"]) and bg_ok == len(data["primaryBg"]) \
-            and bool(data["radius"]) and radius_ok == len(data["radius"]) and font_ok
+            and bool(data["radius"]) and radius_ok == len(data["radius"]) and font_ok \
+            and price_ok and size_ok and sub_ok
         r.check(
             name, ok,
-            f"site.css 变量一致={css_ok}，主按钮 {bg_ok}/{len(data['primaryBg'])} 个背景 {want_bg}，"
-            f"按钮 {radius_ok}/{len(data['radius'])} 个圆角 {spec['按钮圆角']}，正文 {data['bodyFont']}",
+            f"site.css 变量一致={css_ok}，可点主按钮 {bg_ok}/{len(data['primaryBg'])} 个背景 {want_bg}，"
+            f"按钮 {radius_ok}/{len(data['radius'])} 个圆角 {spec['按钮圆角']}，正文 {data['bodyFont']}，"
+            f"价格 {len(data['priceColors'])} 处（墨色 {n_ink}、淡墨 {n_soft}、强调色 {n_accent}），"
+            f"字号族 {len(present)} 项一致={size_ok}，主视觉副标题颜色一致={sub_ok}",
         )
 
     def check_v2(self, name: str) -> None:
@@ -515,7 +567,8 @@ class Mode:
                     }
                 }
             }
-            const imgs = [...document.images].map(img => {
+            // 还没显示出来的界面（带 hidden 属性）里的图片不算
+            const imgs = [...document.images].filter(img => !img.closest('[hidden]')).map(img => {
                 const b = img.getBoundingClientRect();
                 return { complete: img.complete, naturalWidth: img.naturalWidth, w: b.width, h: b.height };
             });
@@ -560,7 +613,6 @@ class Mode:
                     id: el.dataset.productId,
                     category: el.dataset.category,
                     name: el.querySelector('.card-name').textContent.trim(),
-                    categoryText: el.querySelector('.card-category').textContent.trim(),
                     price: el.querySelector('.card-price').textContent.trim(),
                     href: el.querySelector('.card-link').getAttribute('href'),
                     glazes: [...el.querySelectorAll('.card-glazes .chip')].map(chip => chip.textContent.trim())
@@ -577,7 +629,7 @@ class Mode:
             rows = variants_of(c["id"])
             return (
                 c["name"] == rows[0]["name"]
-                and c["category"] == rows[0]["category"] == c["categoryText"]
+                and c["category"] == rows[0]["category"]
                 and c["price"] == expected_price_label(c["id"])
                 and c["href"] == "product.html?id=" + c["id"]
                 and c["glazes"] == expected_glazes(c["id"])
@@ -594,6 +646,14 @@ class Mode:
         for row in ROWS:
             if row["category"] not in cats:
                 cats.append(row["category"])
+
+        hero = page.evaluate("""() => ({
+            title: document.getElementById('hero-title').textContent.trim(),
+            controls: document.querySelectorAll('.hero a, .hero button, .hero input').length,
+            imageWidth: document.getElementById('hero-image').naturalWidth
+        })""")
+        hero_ok = hero["title"] == "泥火成器" and hero["controls"] == 0 and hero["imageWidth"] > 0
+        r.check("主视觉带", hero_ok, f'品牌语「{hero["title"]}」，可操作元素 {hero["controls"]} 个，主视觉图原始宽度 {hero["imageWidth"]}')
 
         first = cards()
         r.check("初始列表", shown_ok(first, "全部"), f"{len(first)} 件，名称/分类/釉色/价格/链接与 catalog.csv 一致={all(card_ok(c) for c in first)}")
@@ -641,7 +701,6 @@ class Mode:
                 const checked = document.querySelector('input[name="glaze"]:checked');
                 return {
                     name: document.getElementById('product-name').textContent.trim(),
-                    category: document.getElementById('product-category').textContent.trim(),
                     options: [...document.querySelectorAll('.glaze-option')].map(el => ({
                         glaze: el.querySelector('.glaze-name').textContent.trim(),
                         price: el.querySelector('.glaze-price').textContent.trim(),
@@ -665,7 +724,6 @@ class Mode:
             first_avail = [row for row in rows if int(row["price_cents"]) > 0][0]
             ok = (
                 data["name"] == rows[0]["name"]
-                and data["category"] == rows[0]["category"]
                 and data["options"] == want_options
                 and data["selected"] == first_avail["glaze"]
                 and data["price"] == yuan(int(first_avail["price_cents"]))
@@ -783,8 +841,8 @@ class Mode:
             emptyText: document.getElementById('cart-empty').innerText
         })""")
         ok = data["rows"] == 0 and data["emptyVisible"] and not data["layoutVisible"] \
-            and "购物车还是空的" in data["emptyText"]
-        r.check("空购物车", ok, f'商品行 {data["rows"]}，空状态可见={data["emptyVisible"]}')
+            and "购物车是空的" in data["emptyText"]
+        r.check("空购物车", ok, f'商品行 {data["rows"]}，空状态可见={data["emptyVisible"]}，文案「{data["emptyText"].splitlines()[0]}」')
 
     def check_f3_filled(self, items: list) -> list:
         r = self.results["F3"]
@@ -1100,6 +1158,7 @@ class Mode:
             self.step("V2", self.check_v2, "checkout.html")
             self.step("V3", self.check_v3, "checkout.html")
             self.step("F5", self.check_f5, remaining)
+            self.step("V1", self.check_v1, "checkout.html（订单确认后）")
 
             self.step("Q2", self.check_q2, index_images)
             self.step("Q3", self.check_q3)

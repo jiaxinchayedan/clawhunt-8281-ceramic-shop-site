@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>结算 · 釉岸手作陶瓷｜电商店铺 · Visual Coding 网站开发 · 中等</title>
 <meta name="description" content="釉岸手作陶瓷结算：填写收货信息并提交订单，订单确认显示在本页。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F5D50'/%3E%3Cpath d='M8 12h16l-2.2 10.5a2 2 0 0 1-2 1.5h-7.6a2 2 0 0 1-2-1.5z' fill='%23F7F3EC'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='3' y='3' width='42' height='42' rx='4' fill='%232B4FA8'/%3E%3Cpath d='M13 15h22l-3 17a3 3 0 0 1-3 2.4H19a3 3 0 0 1-3-2.4z' fill='%23F2ECE3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">釉岸手作陶瓷</span></a>
+    <a class="brand" href="index.html"><img class="brand-mark js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""><span class="brand-name">釉岸手作陶瓷</span></a>
     <nav class="site-nav" aria-label="主导航">
       <a class="nav-link" href="index.html">全部商品</a>
       <a class="btn btn-primary cart-link" href="cart.html">购物车 <span class="cart-count" id="cart-count" data-count="0">0</span></a>
@@ -20,13 +20,13 @@
 </header>
 
 <main class="container">
-  <section class="page-head">
+  <div class="page-head">
     <h1>结算</h1>
-    <p class="page-sub">演示页面：不涉及真实支付与发货。</p>
-  </section>
+    <p class="page-status">演示页面，不涉及真实支付与发货</p>
+  </div>
 
   <div class="checkout-layout" id="checkout-layout" hidden>
-    <form class="checkout-form" id="checkout-form" novalidate>
+    <form class="panel checkout-form" id="checkout-form" novalidate>
       <h2>收货信息</h2>
       <div class="form-field">
         <label for="field-name">姓名</label>
@@ -46,10 +46,13 @@
       <button type="submit" class="btn btn-primary btn-lg" id="submit-order">提交订单</button>
     </form>
 
-    <aside class="order-summary" id="order-summary" aria-label="订单摘要">
+    <aside class="panel order-summary" id="order-summary" aria-label="订单摘要">
       <h2>订单摘要</h2>
       <ul class="summary-items" id="summary-items"></ul>
-      <p class="summary-total" id="checkout-total" data-cents="0">¥0.00</p>
+      <div class="summary-total-row">
+        <span class="panel-title">合计</span>
+        <p class="summary-total" id="checkout-total" data-cents="0">¥0.00</p>
+      </div>
     </aside>
   </div>
 
@@ -61,18 +64,24 @@
 
   <section class="order-confirmation" id="order-confirmation" hidden>
     <h2>订单已确认</h2>
-    <p>订单号：<span id="order-number"></span></p>
-    <p>收货信息：<span id="order-recipient"></span></p>
+    <dl class="receipt-meta">
+      <dt>订单号</dt><dd id="order-number"></dd>
+      <dt>收货信息</dt><dd id="order-recipient"></dd>
+    </dl>
     <ul class="order-items" id="order-items"></ul>
-    <p>合计：<span class="order-total" id="order-total"></span></p>
-    <p class="page-sub">演示站点：订单不会真实发货。</p>
-    <a class="btn btn-primary" href="index.html">返回首页</a>
+    <div class="order-total-row">
+      <span class="panel-title">合计</span>
+      <span class="order-total" id="order-total"></span>
+    </div>
+    <p class="receipt-foot"><img class="js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""><span>釉岸手作陶瓷 · 演示订单，不会真实发货</span></p>
+    <a class="btn btn-outline" href="index.html">返回首页</a>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>釉岸手作陶瓷 · 演示站点：商品、价格与订单均为虚构，不含真实交易。</p>
+    <img class="footer-mark js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+    <p>釉岸手作陶瓷 · 演示站点，商品、价格与订单均为虚构</p>
   </div>
 </footer>
 
@@ -94,6 +103,10 @@
     address: { input: document.getElementById("field-address"), error: document.getElementById("error-address") }
   };
 
+  Array.prototype.forEach.call(document.querySelectorAll(".js-mark"), function (img) {
+    img.src = C.dataUri(C.mark);
+  });
+
   var items = Cart.load();
   if (!items.length) {
     layout.hidden = true;
@@ -108,7 +121,7 @@
     var variant = Cart.findVariant(item.product_id, item.glaze);
     var product = Cart.findProduct(item.product_id);
     return "<li><span>" + Cart.escapeHtml(product.name) + " · " + Cart.escapeHtml(variant.glaze) +
-      " × " + item.qty + "</span><span>" + Cart.formatYuan(variant.price_cents * item.qty) + "</span></li>";
+      " × " + item.qty + "</span><span class=\"item-price\">" + Cart.formatYuan(variant.price_cents * item.qty) + "</span></li>";
   }
   document.getElementById("summary-items").innerHTML = items.map(itemLine).join("");
   var totalEl = document.getElementById("checkout-total");

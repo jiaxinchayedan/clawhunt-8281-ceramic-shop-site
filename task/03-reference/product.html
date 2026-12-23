@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>商品详情 · 釉岸手作陶瓷｜电商店铺 · Visual Coding 网站开发 · 中等</title>
 <meta name="description" content="釉岸手作陶瓷商品详情：选择釉色后加入购物车。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F5D50'/%3E%3Cpath d='M8 12h16l-2.2 10.5a2 2 0 0 1-2 1.5h-7.6a2 2 0 0 1-2-1.5z' fill='%23F7F3EC'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='3' y='3' width='42' height='42' rx='4' fill='%232B4FA8'/%3E%3Cpath d='M13 15h22l-3 17a3 3 0 0 1-3 2.4H19a3 3 0 0 1-3-2.4z' fill='%23F2ECE3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">釉岸手作陶瓷</span></a>
+    <a class="brand" href="index.html"><img class="brand-mark js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""><span class="brand-name">釉岸手作陶瓷</span></a>
     <nav class="site-nav" aria-label="主导航">
       <a class="nav-link" href="index.html">全部商品</a>
       <a class="btn btn-primary cart-link" href="cart.html">购物车 <span class="cart-count" id="cart-count" data-count="0">0</span></a>
@@ -32,9 +32,9 @@
       <img class="detail-image" id="product-image" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
     </div>
     <div class="product-info">
-      <p class="card-category" id="product-category"></p>
       <h1 id="product-name"></h1>
       <p class="detail-price" id="product-price" data-cents=""></p>
+      <p class="detail-note">手工拉坯，小批量窑烧</p>
 
       <fieldset class="glaze-field">
         <legend>釉色</legend>
@@ -52,8 +52,7 @@
       <p class="feedback" id="cart-feedback" role="status" aria-live="polite"></p>
 
       <ul class="detail-notes">
-        <li>手工拉坯成型，小批量窑烧，釉色与器形略有差异。</li>
-        <li>规格：<span id="spec-summary"></span></li>
+        <li>釉色与器形略有差异</li>
       </ul>
       <a class="back-link" href="index.html">← 返回商品列表</a>
     </div>
@@ -62,7 +61,8 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>釉岸手作陶瓷 · 演示站点：商品、价格与订单均为虚构，不含真实交易。</p>
+    <img class="footer-mark js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+    <p>釉岸手作陶瓷 · 演示站点，商品、价格与订单均为虚构</p>
   </div>
 </footer>
 
@@ -74,6 +74,10 @@
 
   var C = window.CATALOG;
   var Cart = window.Cart;
+
+  Array.prototype.forEach.call(document.querySelectorAll(".js-mark"), function (img) {
+    img.src = C.dataUri(C.mark);
+  });
 
   var wanted = new URLSearchParams(window.location.search).get("id");
   var product = wanted ? Cart.findProduct(wanted) : null;
@@ -89,15 +93,18 @@
   var addBtn = document.getElementById("add-to-cart");
   var feedback = document.getElementById("cart-feedback");
   var qtyInput = document.getElementById("qty-input");
-  var spec = document.getElementById("spec-summary");
 
   document.getElementById("crumb-category").textContent = product.category;
   document.getElementById("crumb-name").textContent = product.name;
-  document.getElementById("product-category").textContent = product.category;
   document.getElementById("product-name").textContent = product.name;
 
   function priceText(variant) {
     return variant.sold_out ? "已售罄" : Cart.formatYuan(variant.price_cents);
+  }
+
+  function bead(glaze) {
+    var g = C.glazes[glaze];
+    return "radial-gradient(circle at 32% 30%, " + g.light + " 0%, " + g.body + " 46%, " + g.shade + " 100%)";
   }
 
   function renderOptions() {
@@ -106,9 +113,10 @@
         (v === selected ? " is-selected" : "") + '" data-glaze="' + v.glaze +
         '" data-sold-out="' + (v.sold_out ? "true" : "false") + '">' +
         '<input type="radio" name="glaze" value="' + v.glaze + '"' + (v === selected ? " checked" : "") + ">" +
-        '<span class="swatch" style="background:' + C.glazes[v.glaze].body + '"></span>' +
+        '<span class="swatch" style="background:' + bead(v.glaze) + '"></span>' +
         '<span class="glaze-name">' + Cart.escapeHtml(v.glaze) + "</span>" +
-        '<span class="glaze-price">' + priceText(v) + "</span></label>";
+        '<span class="glaze-price">' + priceText(v) + "</span>" +
+        '<svg class="glaze-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.1 3.1L13 4.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></label>';
     }).join("");
   }
 
@@ -120,7 +128,6 @@
     price.classList.toggle("is-sold-out", selected.sold_out);
     addBtn.disabled = selected.sold_out;
     addBtn.textContent = selected.sold_out ? "已售罄" : "加入购物车";
-    spec.textContent = selected.glaze + " · " + priceText(selected);
     Array.prototype.forEach.call(options.querySelectorAll(".glaze-option"), function (label) {
       label.classList.toggle("is-selected", label.getAttribute("data-glaze") === selected.glaze);
     });

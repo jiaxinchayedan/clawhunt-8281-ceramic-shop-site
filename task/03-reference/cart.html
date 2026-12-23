@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>购物车 · 釉岸手作陶瓷｜电商店铺 · Visual Coding 网站开发 · 中等</title>
 <meta name="description" content="釉岸手作陶瓷购物车：数量增减、小计与合计，内容保存在本机浏览器。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F5D50'/%3E%3Cpath d='M8 12h16l-2.2 10.5a2 2 0 0 1-2 1.5h-7.6a2 2 0 0 1-2-1.5z' fill='%23F7F3EC'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='3' y='3' width='42' height='42' rx='4' fill='%232B4FA8'/%3E%3Cpath d='M13 15h22l-3 17a3 3 0 0 1-3 2.4H19a3 3 0 0 1-3-2.4z' fill='%23F2ECE3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">釉岸手作陶瓷</span></a>
+    <a class="brand" href="index.html"><img class="brand-mark js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""><span class="brand-name">釉岸手作陶瓷</span></a>
     <nav class="site-nav" aria-label="主导航">
       <a class="nav-link" href="index.html">全部商品</a>
       <a class="btn btn-primary cart-link" href="cart.html" aria-current="page">购物车 <span class="cart-count" id="cart-count" data-count="0">0</span></a>
@@ -20,15 +20,15 @@
 </header>
 
 <main class="container">
-  <section class="page-head">
+  <div class="page-head">
     <h1>购物车</h1>
-    <p class="page-sub">已选器物保存在本机浏览器里，刷新或重新打开页面不会丢失。</p>
-  </section>
+    <p class="page-status">已选器物保存在本机浏览器，刷新不会丢失</p>
+  </div>
 
   <div class="cart-layout" id="cart-layout" hidden>
     <ul class="cart-list" id="cart-list" aria-label="购物车商品"></ul>
-    <aside class="cart-summary" id="cart-summary" aria-label="金额合计">
-      <h2>合计</h2>
+    <aside class="panel cart-summary" id="cart-summary" aria-label="金额合计">
+      <p class="panel-title">合计</p>
       <p class="summary-count" id="summary-count">共 0 件</p>
       <p class="summary-total" id="summary-total" data-cents="0">¥0.00</p>
       <a class="btn btn-primary btn-lg btn-block" id="checkout-link" href="checkout.html">去结算</a>
@@ -37,7 +37,7 @@
   </div>
 
   <section class="empty-state" id="cart-empty" hidden>
-    <h2>购物车还是空的</h2>
+    <h2>购物车是空的</h2>
     <p>去挑几件器物吧。</p>
     <a class="btn btn-primary" href="index.html">去逛逛</a>
   </section>
@@ -45,7 +45,8 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>釉岸手作陶瓷 · 演示站点：商品、价格与订单均为虚构，不含真实交易。</p>
+    <img class="footer-mark js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+    <p>釉岸手作陶瓷 · 演示站点，商品、价格与订单均为虚构</p>
   </div>
 </footer>
 
@@ -62,6 +63,10 @@
   var empty = document.getElementById("cart-empty");
   var countEl = document.getElementById("summary-count");
   var totalEl = document.getElementById("summary-total");
+
+  Array.prototype.forEach.call(document.querySelectorAll(".js-mark"), function (img) {
+    img.src = C.dataUri(C.mark);
+  });
 
   function rowHtml(item) {
     var variant = Cart.findVariant(item.product_id, item.glaze);

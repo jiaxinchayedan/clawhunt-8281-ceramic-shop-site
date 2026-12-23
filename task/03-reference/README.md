@@ -21,7 +21,7 @@
 1. 双击 `03-reference/index.html`（file:// 方式）。
 2. 执行 `python -m http.server 4173 --directory 03-reference`，然后打开 <http://127.0.0.1:4173/index.html>。
 
-不需要安装依赖、不需要构建、不需要联网。页面之间用相对链接互相跳转，商品主图以 data URI 嵌在 `assets/catalog.js` 里。
+不需要安装依赖、不需要构建、不需要联网。页面之间用相对链接互相跳转，商品主图、品牌标记（印章）和首页主视觉图都以 data URI 嵌在 `assets/catalog.js` 里。
 
 ## 判定
 

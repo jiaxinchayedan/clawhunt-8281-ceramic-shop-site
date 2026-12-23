@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>首页 · 釉岸手作陶瓷｜电商店铺 · Visual Coding 网站开发 · 中等</title>
 <meta name="description" content="釉岸手作陶瓷：手作陶瓷器具电商店铺演示站点，24 件器物、48 个釉色规格。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F5D50'/%3E%3Cpath d='M8 12h16l-2.2 10.5a2 2 0 0 1-2 1.5h-7.6a2 2 0 0 1-2-1.5z' fill='%23F7F3EC'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='3' y='3' width='42' height='42' rx='4' fill='%232B4FA8'/%3E%3Cpath d='M13 15h22l-3 17a3 3 0 0 1-3 2.4H19a3 3 0 0 1-3-2.4z' fill='%23F2ECE3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">釉岸手作陶瓷</span></a>
+    <a class="brand" href="index.html"><img class="brand-mark js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""><span class="brand-name">釉岸手作陶瓷</span></a>
     <nav class="site-nav" aria-label="主导航">
       <a class="nav-link" href="index.html" aria-current="page">全部商品</a>
       <a class="btn btn-primary cart-link" href="cart.html">购物车 <span class="cart-count" id="cart-count" data-count="0">0</span></a>
@@ -19,21 +19,31 @@
   </div>
 </header>
 
-<main class="container">
-  <section class="page-head">
-    <h1>全部商品</h1>
-    <p class="page-sub">手作陶瓷器具 · 小批量窑烧 · 每件釉色略有差异</p>
+<main>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="hero-title" id="hero-title">泥火成器</p>
+        <p class="hero-sub">小批量窑烧，每件釉色各异</p>
+      </div>
+      <figure class="hero-figure"><img id="hero-image" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></figure>
+    </div>
   </section>
-  <section class="toolbar" aria-label="分类筛选">
-    <div class="filters" id="category-filters" role="group" aria-label="商品分类"></div>
-    <p class="result-summary" id="result-summary" aria-live="polite"></p>
+
+  <section class="container">
+    <div class="toolbar">
+      <h1>全部商品</h1>
+      <div class="filters" id="category-filters" role="group" aria-label="商品分类"></div>
+      <p class="result-summary" id="result-summary" aria-live="polite"></p>
+    </div>
+    <div class="product-grid" id="product-grid" aria-label="商品列表"></div>
   </section>
-  <section class="product-grid" id="product-grid" aria-label="商品列表"></section>
 </main>
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>釉岸手作陶瓷 · 演示站点：商品、价格与订单均为虚构，不含真实交易。</p>
+    <img class="footer-mark js-mark" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+    <p>釉岸手作陶瓷 · 演示站点，商品、价格与订单均为虚构</p>
   </div>
 </footer>
 
@@ -48,6 +58,14 @@
   var grid = document.getElementById("product-grid");
   var filterBox = document.getElementById("category-filters");
   var summary = document.getElementById("result-summary");
+
+  Array.prototype.forEach.call(document.querySelectorAll(".js-mark"), function (img) {
+    img.src = C.dataUri(C.mark);
+  });
+  var hero = C.products.filter(function (p) { return p.product_id === C.hero.product_id; })[0];
+  var heroImage = document.getElementById("hero-image");
+  heroImage.src = C.dataUri(C.hero.svg);
+  heroImage.alt = hero.name + "（" + C.hero.glaze + "）";
 
   function availablePrices(product) {
     return product.variants
@@ -74,12 +92,11 @@
     return '<article class="product-card" data-product-id="' + product.product_id +
       '" data-category="' + product.category + '" data-price-cents="' + (prices.length ? Math.min.apply(null, prices) : "") + '">' +
       '<a class="card-link" href="product.html?id=' + encodeURIComponent(product.product_id) + '">' +
-      '<img class="card-image" src="' + C.svgFor(product, main.glaze) + '" alt="' +
-      Cart.escapeHtml(product.name + "（" + main.glaze + "）") + '">' +
-      '<div class="card-body"><p class="card-category">' + product.category + "</p>" +
-      '<h2 class="card-name">' + Cart.escapeHtml(product.name) + "</h2>" +
-      '<p class="card-glazes">' + chips + "</p>" +
-      '<p class="card-price">' + priceLabel(product) + "</p></div></a></article>";
+      '<div class="card-media"><img class="card-image" src="' + C.svgFor(product, main.glaze) + '" alt="' +
+      Cart.escapeHtml(product.name + "（" + main.glaze + "）") + '"></div>' +
+      '<div class="card-body"><div class="card-head"><h2 class="card-name">' + Cart.escapeHtml(product.name) + "</h2>" +
+      '<span class="card-price">' + priceLabel(product) + "</span></div>" +
+      '<div class="card-glazes">' + chips + "</div></div></a></article>";
   }
 
   function buildFilters() {
@@ -96,13 +113,10 @@
     grid.innerHTML = list.map(cardHtml).join("");
     Array.prototype.forEach.call(filterBox.querySelectorAll(".filter-btn"), function (btn) {
       var on = btn.getAttribute("data-category") === cat;
-      btn.classList.toggle("btn-primary", on);
-      btn.classList.toggle("btn-outline", !on);
+      btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    summary.textContent = cat === "全部"
-      ? "显示全部 " + list.length + " 件商品"
-      : "「" + cat + "」类 " + list.length + " 件商品";
+    summary.textContent = (cat === "全部" ? "" : cat + " · ") + list.length + " 件";
   }
 
   filterBox.addEventListener("click", function (event) {
