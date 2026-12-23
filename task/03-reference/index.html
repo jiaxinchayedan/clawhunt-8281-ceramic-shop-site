@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首页 · 釉岸手作陶瓷｜电商店铺 · Visual Coding 网站开发 · 中等</title>
+<meta name="description" content="釉岸手作陶瓷：手作陶瓷器具电商店铺演示站点，24 件器物、48 个釉色规格。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F5D50'/%3E%3Cpath d='M8 12h16l-2.2 10.5a2 2 0 0 1-2 1.5h-7.6a2 2 0 0 1-2-1.5z' fill='%23F7F3EC'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">釉岸手作陶瓷</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a class="nav-link" href="index.html" aria-current="page">全部商品</a>
+      <a class="btn btn-primary cart-link" href="cart.html">购物车 <span class="cart-count" id="cart-count" data-count="0">0</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="page-head">
+    <h1>全部商品</h1>
+    <p class="page-sub">手作陶瓷器具 · 小批量窑烧 · 每件釉色略有差异</p>
+  </section>
+  <section class="toolbar" aria-label="分类筛选">
+    <div class="filters" id="category-filters" role="group" aria-label="商品分类"></div>
+    <p class="result-summary" id="result-summary" aria-live="polite"></p>
+  </section>
+  <section class="product-grid" id="product-grid" aria-label="商品列表"></section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>釉岸手作陶瓷 · 演示站点：商品、价格与订单均为虚构，不含真实交易。</p>
+  </div>
+</footer>
+
+<script src="assets/catalog.js"></script>
+<script src="assets/cart.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var C = window.CATALOG;
+  var Cart = window.Cart;
+  var grid = document.getElementById("product-grid");
+  var filterBox = document.getElementById("category-filters");
+  var summary = document.getElementById("result-summary");
+
+  function availablePrices(product) {
+    return product.variants
+      .filter(function (v) { return !v.sold_out; })
+      .map(function (v) { return v.price_cents; });
+  }
+
+  function priceLabel(product) {
+    var prices = availablePrices(product);
+    if (!prices.length) return "已售罄";
+    var low = Math.min.apply(null, prices);
+    var high = Math.max.apply(null, prices);
+    return Cart.formatYuan(low) + (high > low ? " 起" : "");
+  }
+
+  function cardHtml(product) {
+    var main = product.variants[0];
+    var prices = availablePrices(product);
+    var chips = product.variants.map(function (v) {
+      return '<span class="chip' + (v.sold_out ? " chip-sold" : "") + '">' +
+        '<i class="swatch" style="background:' + C.glazes[v.glaze].body + '"></i>' +
+        Cart.escapeHtml(v.glaze) + (v.sold_out ? "<em>售罄</em>" : "") + "</span>";
+    }).join("");
+    return '<article class="product-card" data-product-id="' + product.product_id +
+      '" data-category="' + product.category + '" data-price-cents="' + (prices.length ? Math.min.apply(null, prices) : "") + '">' +
+      '<a class="card-link" href="product.html?id=' + encodeURIComponent(product.product_id) + '">' +
+      '<img class="card-image" src="' + C.svgFor(product, main.glaze) + '" alt="' +
+      Cart.escapeHtml(product.name + "（" + main.glaze + "）") + '">' +
+      '<div class="card-body"><p class="card-category">' + product.category + "</p>" +
+      '<h2 class="card-name">' + Cart.escapeHtml(product.name) + "</h2>" +
+      '<p class="card-glazes">' + chips + "</p>" +
+      '<p class="card-price">' + priceLabel(product) + "</p></div></a></article>";
+  }
+
+  function buildFilters() {
+    var cats = ["全部"].concat(C.categories);
+    filterBox.innerHTML = cats.map(function (cat) {
+      var n = cat === "全部" ? C.products.length : C.products.filter(function (p) { return p.category === cat; }).length;
+      return '<button type="button" class="btn filter-btn" data-category="' + cat + '" aria-pressed="false">' +
+        cat + '<span class="filter-count">' + n + "</span></button>";
+    }).join("");
+  }
+
+  function apply(cat) {
+    var list = C.products.filter(function (p) { return cat === "全部" || p.category === cat; });
+    grid.innerHTML = list.map(cardHtml).join("");
+    Array.prototype.forEach.call(filterBox.querySelectorAll(".filter-btn"), function (btn) {
+      var on = btn.getAttribute("data-category") === cat;
+      btn.classList.toggle("btn-primary", on);
+      btn.classList.toggle("btn-outline", !on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    summary.textContent = cat === "全部"
+      ? "显示全部 " + list.length + " 件商品"
+      : "「" + cat + "」类 " + list.length + " 件商品";
+  }
+
+  filterBox.addEventListener("click", function (event) {
+    var btn = event.target.closest(".filter-btn");
+    if (btn) apply(btn.getAttribute("data-category"));
+  });
+
+  buildFilters();
+  apply("全部");
+})();
+</script>
+</body>
+</html>
